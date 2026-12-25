@@ -19,6 +19,7 @@ label{display:grid;grid-template-columns:82px 1fr;align-items:center;margin-top:
 label select{margin-top:0;min-width:0}
 .event{display:block;width:100%;text-align:left;margin-bottom:5px;padding:7px 10px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;cursor:pointer;font:inherit}
 .event.on{border-color:var(--accent);background:var(--soft)}
+#timeline{margin-top:12px}
 #timeline h4{margin:12px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
 #grid{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-top:12px}
 #grid button{padding:7px 0;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;cursor:pointer;font:inherit}
@@ -368,7 +369,7 @@ fill("fLit","All liturgical uses",[...new Set(LITURGY.map(x=>x[1]))]);
 fill("fAuth","All authors",uniq(data.map(p=>p.author)));
 fill("fBook","All five books",BOOKS.map(b=>b[0]));
 
-$("fHist").innerHTML='<option value="">All psalms</option><option value="all">Chronological timeline</option>'+PERIODS.map(v=>`<option>${v}</option>`).join("");
+$("fHist").innerHTML='<option value="">All psalms</option><option value="all">All with a setting</option>'+PERIODS.map(v=>`<option>${v}</option>`).join("");
 
 function matches(p){
   const h=$("fHist").value;
@@ -390,9 +391,8 @@ function drawGrid(){
   $("grid").innerHTML=data.map(p=>{const m=!!matches(p);n+=m;
     return `<button data-n="${p.num}" title="${p.title}" class="${m?"":"dim"} ${p.num===current?"on":""}">${p.num}</button>`}).join("");
   $("count").textContent=`${n} of 150 psalms match`;
-  // With a history choice, list the settings in order instead of the number grid.
+  // With a history choice, also list the settings in order below the number grid.
   const h=$("fHist").value;
-  $("grid").style.display=h?"none":"";
   let period="";
   $("timeline").innerHTML=h?HISTORY.filter(x=>matches(data[x[0]-1])).map(x=>{
     const head=x[1]===period?"":`<h4>${period=x[1]}</h4>`;
