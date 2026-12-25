@@ -15,7 +15,7 @@ a{color:var(--accent)}
 aside{border-right:1px solid var(--line);padding:16px;overflow:auto}
 main{padding:28px 36px;overflow:auto}
 select,input{width:100%;padding:7px;margin-top:8px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;font:inherit}
-label{display:grid;grid-template-columns:76px 1fr;align-items:center;margin-top:8px;color:var(--mute)}
+label{display:grid;grid-template-columns:82px 1fr;align-items:center;margin-top:8px;color:var(--mute)}
 label select{margin-top:0;min-width:0}
 .event{display:block;width:100%;text-align:left;margin-bottom:5px;padding:7px 10px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;cursor:pointer;font:inherit}
 .event.on{border-color:var(--accent);background:var(--soft)}
@@ -26,6 +26,7 @@ label select{margin-top:0;min-width:0}
 #grid button.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
 section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin-top:16px;max-width:820px}
 section h3{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
+.chip{display:inline-block;background:var(--soft);border-radius:99px;padding:2px 11px;margin:0 6px 6px 0;font-size:13px}
 .row{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
 .row:first-of-type{border-top:0}
 .row b{color:var(--mute);font-weight:600}
@@ -39,7 +40,8 @@ summary{cursor:pointer}
 <div class="wrap">
 <aside>
   <h1>Psalms</h1>
-  <input id="q" type="search" placeholder="Search title, setting, NT book…">
+  <input id="q" type="search" placeholder="Search title, category, NT book…">
+  <label>Category: <select id="fType"></select></label>
   <label>Liturgy: <select id="fLit"></select></label>
   <label>Author: <select id="fAuth"></select></label>
   <label>Book: <select id="fBook"></select></label>
@@ -51,158 +53,158 @@ summary{cursor:pointer}
 <main id="detail"></main>
 </div>
 <script>
-// number|title|types|situations. Types and situations are kept here but not shown for now.
+// number|title|categories|situations. A psalm can have several categories. Situations are not shown for now.
 const PSALMS = `
-1|The two ways|Wisdom, Torah|Seeking direction
+1|The two ways|Wisdom and Torah|Seeking direction
 2|The Lord's anointed king|Royal|World turmoil
-3|Surrounded, yet sleeping|Individual lament|Fear, Opposition
+3|Surrounded, yet sleeping|Lament|Fear, Opposition
 4|Evening prayer of peace|Trust|Anxiety, Night
-5|Morning prayer for guidance|Individual lament|Morning, Opposition
-6|Mercy in weakness|Individual lament, Penitential|Sickness, Grief
-7|Appeal to the righteous judge|Individual lament|Falsely accused
-8|The majesty of God and human dignity|Hymn of praise|Wonder
+5|Morning prayer for guidance|Lament|Morning, Opposition
+6|Mercy in weakness|Repentance, Lament|Sickness, Grief
+7|Appeal to the righteous judge|Lament|Falsely accused
+8|The majesty of God and human dignity|Praise|Wonder
 9|Thanks for God's justice|Thanksgiving|Gratitude, Injustice
-10|Why do you stand far off?|Individual lament|Injustice, God feels distant
+10|Why do you stand far off?|Lament|Injustice, God feels distant
 11|The Lord is in his temple|Trust|Fear
-12|Pure words in a lying age|Communal lament|World turmoil
-13|How long, O Lord?|Individual lament|God feels distant, Grief
-14|The fool says there is no God|Wisdom, Lament|World turmoil
-15|Who may dwell with God?|Entrance liturgy|Self-examination
+12|Pure words in a lying age|Lament|World turmoil
+13|How long, O Lord?|Lament|God feels distant, Grief
+14|The fool says there is no God|Lament, Wisdom and Torah|World turmoil
+15|Who may dwell with God?|Wisdom and Torah|Self-examination
 16|My portion and my refuge|Trust|Contentment, Death
-17|Hide me under your wings|Individual lament|Falsely accused
-18|The king's song of deliverance|Royal, Thanksgiving|Gratitude, Deliverance
-19|Sky and Torah|Hymn of praise, Torah|Wonder, Seeking direction
+17|Hide me under your wings|Lament|Falsely accused
+18|The king's song of deliverance|Thanksgiving, Royal|Gratitude, Deliverance
+19|Sky and Torah|Praise, Wisdom and Torah|Wonder, Seeking direction
 20|Prayer for the king before battle|Royal|Before a challenge
-21|Thanks for the king's victory|Royal|Gratitude
-22|Forsaken, then praising|Individual lament|God feels distant, Suffering
+21|Thanks for the king's victory|Thanksgiving, Royal|Gratitude
+22|Forsaken, then praising|Lament|God feels distant, Suffering
 23|The Lord is my shepherd|Trust|Fear, Grief, Death
-24|The King of glory enters|Entrance liturgy, Hymn of praise|Worship
-25|Teach me your ways|Individual lament, Wisdom|Seeking direction, Guilt
-26|Vindicate my integrity|Individual lament|Falsely accused
-27|The Lord is my light|Trust, Lament|Fear
-28|Do not be silent|Individual lament|God feels distant
-29|The voice of the Lord|Hymn of praise, Enthronement|Wonder
+24|The King of glory enters|Praise|Worship
+25|Teach me your ways|Lament, Wisdom and Torah|Seeking direction, Guilt
+26|Vindicate my integrity|Lament|Falsely accused
+27|The Lord is my light|Lament, Trust|Fear
+28|Do not be silent|Lament|God feels distant
+29|The voice of the Lord|Praise|Wonder
 30|Weeping turned to joy|Thanksgiving|Recovery, Gratitude
-31|Into your hand|Individual lament, Trust|Suffering, Death
-32|The joy of being forgiven|Penitential, Thanksgiving, Wisdom|Guilt
-33|Sing to the Creator|Hymn of praise|Worship
-34|Taste and see|Thanksgiving, Wisdom|Gratitude, Fear
-35|Contend for me|Individual lament, Imprecatory|Opposition, Betrayal
-36|Wickedness and steadfast love|Wisdom, Lament|World turmoil
-37|Do not fret over evildoers|Wisdom|Injustice, Anxiety
-38|Crushed by sin and sickness|Individual lament, Penitential|Guilt, Sickness
-39|The shortness of life|Individual lament, Wisdom|Death, Suffering
-40|Waiting, delivered, waiting again|Thanksgiving, Lament|Waiting
-41|Betrayed on the sickbed|Individual lament|Sickness, Betrayal
-42|As a deer pants|Individual lament|Depression, God feels distant
-43|Send out your light|Individual lament|Depression
-44|Why have you rejected us?|Communal lament|God feels distant, Suffering
+31|Into your hand|Lament, Trust|Suffering, Death
+32|The joy of being forgiven|Repentance, Thanksgiving, Wisdom and Torah|Guilt
+33|Sing to the Creator|Praise|Worship
+34|Taste and see|Thanksgiving, Wisdom and Torah|Gratitude, Fear
+35|Contend for me|Lament|Opposition, Betrayal
+36|Wickedness and steadfast love|Lament, Wisdom and Torah|World turmoil
+37|Do not fret over evildoers|Wisdom and Torah|Injustice, Anxiety
+38|Crushed by sin and sickness|Repentance, Lament|Guilt, Sickness
+39|The shortness of life|Lament, Wisdom and Torah|Death, Suffering
+40|Waiting, delivered, waiting again|Lament, Thanksgiving|Waiting
+41|Betrayed on the sickbed|Lament|Sickness, Betrayal
+42|As a deer pants|Lament|Depression, God feels distant
+43|Send out your light|Lament|Depression
+44|Why have you rejected us?|Lament|God feels distant, Suffering
 45|A royal wedding song|Royal|Celebration
-46|God is our refuge|Zion, Trust|Fear, World turmoil
-47|God reigns over the nations|Enthronement|Worship
+46|God is our refuge|Trust, Zion|Fear, World turmoil
+47|God reigns over the nations|Praise|Worship
 48|The city of the great King|Zion|Worship
-49|Wealth cannot ransom a life|Wisdom|Money, Death
-50|God's covenant lawsuit|Prophetic liturgy|Self-examination
-51|Create in me a clean heart|Penitential|Guilt
-52|The boaster and the olive tree|Lament, Wisdom|Opposition
-53|The fool says there is no God|Wisdom, Lament|World turmoil
-54|Save me by your name|Individual lament|Betrayal
-55|Betrayed by a friend|Individual lament|Betrayal, Anxiety
-56|When I am afraid|Individual lament, Trust|Fear
-57|Refuge in the cave|Individual lament|Fear, Opposition
-58|Against unjust rulers|Communal lament, Imprecatory|Injustice
-59|Watched by enemies|Individual lament, Imprecatory|Opposition
-60|Restore us after defeat|Communal lament|Failure
-61|The rock higher than I|Individual lament|Overwhelmed
+49|Wealth cannot ransom a life|Wisdom and Torah|Money, Death
+50|God's covenant lawsuit|Wisdom and Torah|Self-examination
+51|Create in me a clean heart|Repentance, Lament|Guilt
+52|The boaster and the olive tree|Lament, Wisdom and Torah|Opposition
+53|The fool says there is no God|Lament, Wisdom and Torah|World turmoil
+54|Save me by your name|Lament|Betrayal
+55|Betrayed by a friend|Lament|Betrayal, Anxiety
+56|When I am afraid|Lament, Trust|Fear
+57|Refuge in the cave|Lament|Fear, Opposition
+58|Against unjust rulers|Lament|Injustice
+59|Watched by enemies|Lament|Opposition
+60|Restore us after defeat|Lament|Failure
+61|The rock higher than I|Lament|Overwhelmed
 62|My soul waits in silence|Trust|Anxiety, Waiting
 63|Thirst for God|Trust|Longing for God
-64|Hidden from plots|Individual lament|Opposition
-65|God who crowns the year|Hymn of praise, Thanksgiving|Gratitude
-66|Come and see what God has done|Thanksgiving|Gratitude
+64|Hidden from plots|Lament|Opposition
+65|God who crowns the year|Thanksgiving, Praise|Gratitude
+66|Come and see what God has done|Thanksgiving, Praise|Gratitude
 67|Let the nations praise you|Thanksgiving|Mission
-68|God's triumphal march|Hymn of praise|Worship
-69|The waters up to my neck|Individual lament, Imprecatory|Suffering, Falsely accused
-70|Make haste to help me|Individual lament|Urgent need
-71|Do not forsake me in old age|Individual lament, Trust|Aging
+68|God's triumphal march|Praise|Worship
+69|The waters up to my neck|Lament|Suffering, Falsely accused
+70|Make haste to help me|Lament|Urgent need
+71|Do not forsake me in old age|Lament, Trust|Aging
 72|The ideal king|Royal|Praying for leaders
-73|Why do the wicked prosper?|Wisdom|Doubt, Injustice
-74|The sanctuary destroyed|Communal lament|Loss
-75|God will judge in his time|Thanksgiving, Prophetic liturgy|Injustice
+73|Why do the wicked prosper?|Wisdom and Torah|Doubt, Injustice
+74|The sanctuary destroyed|Lament|Loss
+75|God will judge in his time|Thanksgiving|Injustice
 76|Known in Judah|Zion|Worship
-77|Has God forgotten?|Individual lament|Doubt, Night
-78|Lessons from Israel's history|Historical, Wisdom|Teaching children
-79|The nations have invaded|Communal lament, Imprecatory|Loss
-80|Restore us, Shepherd|Communal lament|Renewal
-81|Festival call to listen|Prophetic liturgy|Self-examination
-82|God judges the gods|Prophetic liturgy|Injustice
-83|Surrounded by nations|Communal lament, Imprecatory|World turmoil
-84|How lovely is your dwelling|Zion, Pilgrimage|Longing for God
-85|Revive us again|Communal lament|Renewal
-86|A servant's plea|Individual lament|Urgent need
+77|Has God forgotten?|Lament|Doubt, Night
+78|Lessons from Israel's history|Wisdom and Torah, History|Teaching children
+79|The nations have invaded|Lament|Loss
+80|Restore us, Shepherd|Lament|Renewal
+81|Festival call to listen|Praise, History|Self-examination
+82|God judges the gods|Lament|Injustice
+83|Surrounded by nations|Lament|World turmoil
+84|How lovely is your dwelling|Zion|Longing for God
+85|Revive us again|Lament|Renewal
+86|A servant's plea|Lament|Urgent need
 87|Born in Zion|Zion|Belonging
-88|Darkness as companion|Individual lament|Depression, God feels distant
-89|The covenant with David in question|Royal, Communal lament|Doubt
-90|Teach us to number our days|Communal lament, Wisdom|Death, Aging
+88|Darkness as companion|Lament|Depression, God feels distant
+89|The covenant with David in question|Lament, Royal|Doubt
+90|Teach us to number our days|Lament, Wisdom and Torah|Death, Aging
 91|Under the shadow of the Almighty|Trust|Fear, Sickness
-92|A song for the Sabbath|Thanksgiving, Wisdom|Rest, Gratitude
-93|The Lord reigns|Enthronement|World turmoil
-94|God of vengeance, shine forth|Communal lament|Injustice
-95|Today, if you hear his voice|Enthronement, Prophetic liturgy|Worship, Self-examination
-96|A new song among the nations|Enthronement|Mission, Worship
-97|The Lord reigns, let earth rejoice|Enthronement|Worship
-98|Joy to the world|Enthronement|Celebration
-99|Holy is he|Enthronement|Worship
-100|Enter with thanksgiving|Hymn of praise|Gratitude, Worship
+92|A song for the Sabbath|Thanksgiving, Wisdom and Torah|Rest, Gratitude
+93|The Lord reigns|Praise|World turmoil
+94|God of vengeance, shine forth|Lament|Injustice
+95|Today, if you hear his voice|Praise|Worship, Self-examination
+96|A new song among the nations|Praise|Mission, Worship
+97|The Lord reigns, let earth rejoice|Praise|Worship
+98|Joy to the world|Praise|Celebration
+99|Holy is he|Praise|Worship
+100|Enter with thanksgiving|Praise|Gratitude, Worship
 101|A ruler's pledge|Royal|Self-examination
-102|Prayer of the afflicted|Individual lament, Penitential|Suffering
-103|Bless the Lord, O my soul|Hymn of praise|Gratitude, Guilt
-104|Creation's caretaker|Hymn of praise|Wonder
-105|God's faithfulness in history|Historical|Remembering
-106|Israel's unfaithfulness|Historical, Penitential|Failure
+102|Prayer of the afflicted|Repentance, Lament|Suffering
+103|Bless the Lord, O my soul|Praise|Gratitude, Guilt
+104|Creation's caretaker|Praise|Wonder
+105|God's faithfulness in history|Praise, History|Remembering
+106|Israel's unfaithfulness|History|Failure
 107|Let the redeemed say so|Thanksgiving|Deliverance
-108|My heart is steadfast|Hymn of praise, Communal lament|Before a challenge
-109|Against the accuser|Individual lament, Imprecatory|Falsely accused, Betrayal
+108|My heart is steadfast|Lament|Before a challenge
+109|Against the accuser|Lament|Falsely accused, Betrayal
 110|Priest-king at God's right hand|Royal|Hope
-111|Great are the works of the Lord|Hymn of praise, Wisdom|Worship
-112|The blessed life|Wisdom|Seeking direction
-113|He raises the poor|Hymn of praise|Worship
-114|When Israel went out from Egypt|Hymn of praise, Historical|Remembering
-115|Not to us|Communal trust|Doubt
+111|Great are the works of the Lord|Praise, Wisdom and Torah|Worship
+112|The blessed life|Wisdom and Torah|Seeking direction
+113|He raises the poor|Praise|Worship
+114|When Israel went out from Egypt|Praise, History|Remembering
+115|Not to us|Trust|Doubt
 116|I love the Lord who heard me|Thanksgiving|Recovery, Death
-117|All nations, praise him|Hymn of praise|Mission
-118|The rejected stone|Thanksgiving, Royal|Deliverance, Celebration
-119|Delight in the Torah|Torah, Wisdom|Seeking direction
-120|Among those who hate peace|Individual lament|Opposition
+117|All nations, praise him|Praise|Mission
+118|The rejected stone|Thanksgiving|Deliverance, Celebration
+119|Delight in the Torah|Wisdom and Torah|Seeking direction
+120|Among those who hate peace|Lament|Opposition
 121|My help comes from the Lord|Trust|Travel, Fear
-122|Peace of Jerusalem|Zion, Pilgrimage|Worship
-123|Eyes lifted for mercy|Communal lament|Contempt from others
-124|If the Lord had not been on our side|Communal thanksgiving|Deliverance
-125|Like Mount Zion|Communal trust|Anxiety
-126|Sowing in tears|Communal lament, Thanksgiving|Renewal, Waiting
-127|Unless the Lord builds|Wisdom|Work, Family
-128|A blessed household|Wisdom|Family
-129|Afflicted from youth|Communal trust|Opposition
-130|Out of the depths|Penitential|Guilt, Waiting
+122|Peace of Jerusalem|Zion|Worship
+123|Eyes lifted for mercy|Lament|Contempt from others
+124|If the Lord had not been on our side|Thanksgiving|Deliverance
+125|Like Mount Zion|Trust|Anxiety
+126|Sowing in tears|Lament, Thanksgiving|Renewal, Waiting
+127|Unless the Lord builds|Wisdom and Torah|Work, Family
+128|A blessed household|Wisdom and Torah|Family
+129|Afflicted from youth|Trust|Opposition
+130|Out of the depths|Repentance, Lament|Guilt, Waiting
 131|A quieted soul|Trust|Contentment
 132|David's vow and Zion|Royal, Zion|Hope
-133|Brothers in unity|Wisdom|Community
-134|Night blessing|Liturgy|Night, Worship
-135|Praise the name|Hymn of praise|Worship
-136|His steadfast love endures forever|Hymn of praise, Historical|Gratitude
-137|By the waters of Babylon|Communal lament, Imprecatory|Loss
+133|Brothers in unity|Wisdom and Torah|Community
+134|Night blessing|Praise|Night, Worship
+135|Praise the name|Praise, History|Worship
+136|His steadfast love endures forever|Thanksgiving, Praise, History|Gratitude
+137|By the waters of Babylon|Lament|Loss
 138|Thanks before the gods|Thanksgiving|Gratitude
-139|Searched and known|Trust, Wisdom|Self-examination
-140|Deliver me from the violent|Individual lament, Imprecatory|Opposition
-141|Guard my mouth|Individual lament|Temptation
-142|No one cares for my soul|Individual lament|Loneliness
-143|Teach me to do your will|Individual lament, Penitential|Overwhelmed
+139|Searched and known|Trust, Wisdom and Torah|Self-examination
+140|Deliver me from the violent|Lament|Opposition
+141|Guard my mouth|Lament|Temptation
+142|No one cares for my soul|Lament|Loneliness
+143|Teach me to do your will|Repentance, Lament|Overwhelmed
 144|A warrior king's prayer|Royal|Before a challenge
-145|Great is the Lord|Hymn of praise|Worship
-146|Do not trust in princes|Hymn of praise|World turmoil
-147|He heals the brokenhearted|Hymn of praise|Grief, Wonder
-148|All creation, praise|Hymn of praise|Wonder
-149|A new song and a sword|Hymn of praise|Celebration
-150|Let everything that breathes|Hymn of praise|Worship`;
+145|Great is the Lord|Praise|Worship
+146|Do not trust in princes|Praise|World turmoil
+147|He heals the brokenhearted|Praise|Grief, Wonder
+148|All creation, praise|Praise|Wonder
+149|A new song and a sword|Praise|Celebration
+150|Let everything that breathes|Praise|Worship`;
 
 // NT quotations and clear allusions: "verse>refs; verse>refs"
 const QUOTES = {
@@ -293,6 +295,7 @@ const uniq=a=>[...new Set(a)].sort();
 const PERIODS=[...new Set(HISTORY.map(h=>h[1]))];
 
 function fill(id,label,values){$(id).innerHTML=`<option value="">${label}</option>`+values.map(v=>`<option>${v}</option>`).join("");}
+fill("fType","All categories",["Repentance","Lament","Thanksgiving","Praise","Trust","Royal","Zion","Wisdom and Torah","History"]);
 fill("fLit","All liturgical uses",LITURGY.map(x=>x[1]));
 fill("fAuth","All authors",uniq(data.map(p=>p.author)));
 fill("fBook","All five books",BOOKS.map(b=>b[0]));
@@ -302,9 +305,10 @@ $("fHist").innerHTML='<option value="">All psalms</option><option value="all">Ch
 function matches(p){
   const h=$("fHist").value;
   const q=$("q").value.trim().toLowerCase();
-  const hay=[p.num,p.title,p.author,...(p.hist||[]).slice(1,3),...p.quotes.flatMap(x=>x[1])].join(" ").toLowerCase();
+  const hay=[p.num,p.title,...p.types,p.author,...(p.hist||[]).slice(1,3),...p.quotes.flatMap(x=>x[1])].join(" ").toLowerCase();
   return (!h||(p.hist&&(h==="all"||p.hist[1]===h)))
     &&(!q||(/^\d+$/.test(q)?p.num==q:hay.includes(q)))
+    &&(!$("fType").value||p.types.includes($("fType").value))
     &&(!$("fLit").value||p.lit.some(x=>x[1]===$("fLit").value))
     &&(!$("fAuth").value||p.author===$("fAuth").value)
     &&(!$("fBook").value||p.book===$("fBook").value);
@@ -331,9 +335,11 @@ function drawDetail(){
   const p=data[current-1]||data[0];
   const rows=list=>list.map(([v,refs])=>`<div class="row"><b>v. ${v}</b><div>${refs.map(esvLink).join(" ")}</div></div>`).join("");
   const related=XREF[p.num]||[];
+  const chips=a=>a.map(x=>`<span class="chip">${x}</span>`).join("");
   $("detail").innerHTML=`
     <h2>Psalm ${p.num}: ${p.title}</h2>
     <div class="mute">${p.book} · ${p.author} · ${esvLink("Psalm "+p.num).replace(">Psalm "+p.num+"<",">Read in the ESV ↗<")}</div>
+    <section><h3>Category</h3>${chips(p.types)}</section>
     <section><h3>New Testament quotations and clear allusions</h3>
       ${p.quotes.length?rows(p.quotes):'<div class="mute">None in this list.</div>'}
       ${related.length?`<details style="margin-top:10px"><summary>Related New Testament passages (${related.length} verses)</summary>${rows(related)}<div class="mute">From OpenBible.info cross-references (CC-BY). These include loose thematic links.</div></details>`:""}
@@ -347,7 +353,7 @@ function drawDetail(){
 
 function show(n){current=n;location.hash=n;drawGrid();drawDetail();$("detail").scrollTop=0;}
 $("grid").onclick=$("timeline").onclick=e=>{const b=e.target.closest("[data-n]");if(b)show(+b.dataset.n)};
-["q","fLit","fAuth","fBook","fHist"].forEach(id=>$(id).oninput=drawGrid);
+["q","fType","fLit","fAuth","fBook","fHist"].forEach(id=>$(id).oninput=drawGrid);
 drawGrid();drawDetail();
 </script>
 </body>
